@@ -1,0 +1,70 @@
+// ============================================================
+// Sales DAX Measures — Power BI KPI Dashboards
+// Author: Ashok Chowdary
+// ============================================================
+
+// --- Core Revenue Measures ---
+
+Total Revenue =
+SUM(Sales[Revenue])
+
+Total Transactions =
+COUNTROWS(Sales)
+
+Avg Transaction Value =
+AVERAGE(Sales[Revenue])
+
+Unique Customers =
+DISTINCTCOUNT(Sales[CustomerID])
+
+
+// --- Time Intelligence ---
+
+Revenue LY =
+CALCULATE([Total Revenue], SAMEPERIODLASTYEAR('Date'[Date]))
+
+YoY Revenue Growth % =
+DIVIDE(
+    [Total Revenue] - [Revenue LY],
+    [Revenue LY],
+    0
+)
+
+Revenue MTD =
+CALCULATE([Total Revenue], DATESMTD('Date'[Date]))
+
+Revenue QTD =
+CALCULATE([Total Revenue], DATESQTD('Date'[Date]))
+
+Revenue YTD =
+CALCULATE([Total Revenue], DATESYTD('Date'[Date]))
+
+Running Total Revenue =
+CALCULATE(
+    [Total Revenue],
+    FILTER(
+        ALL('Date'),
+        'Date'[Date] <= MAX('Date'[Date])
+    )
+)
+
+
+// --- Target vs Actual ---
+
+Revenue vs Target % =
+DIVIDE([Total Revenue], SUM(Targets[Revenue_Target]), 0)
+
+Revenue Gap =
+[Total Revenue] - SUM(Targets[Revenue_Target])
+
+
+// --- Ranking ---
+
+Sales Rep Rank =
+RANKX(
+    ALL(Sales[SalesRep]),
+    [Total Revenue],
+    ,
+    DESC,
+    DENSE
+)
